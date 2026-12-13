@@ -1,0 +1,10 @@
+{
+  "title": "特色主打产品 02",
+  "category": "招牌推荐",
+  "priceLabel": "",
+  "cover": "/images/products/product-2.svg",
+  "summary": "可在 Keystatic 后台随时新增、编辑或删除产品条目。",
+  "featured": true,
+  "sortOrder": 2,
+  "body": "### 详情说明\n\n支持通过后台可视化界面一键上传替换实拍图。"
+}

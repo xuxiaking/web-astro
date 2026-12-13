@@ -1,0 +1,27 @@
+{
+  "banners": [
+    {
+      "title": "[首页主视觉大标题]",
+      "subtitle": "[突出品牌定位、核心产品或服务承诺的副标题]",
+      "image": "/images/banners/banner-1.svg",
+      "linkUrl": "/products",
+      "linkText": "查看产品服务"
+    },
+    {
+      "title": "[第二张轮播图标题]",
+      "subtitle": "[突出品牌实力、门店环境或合作案例]",
+      "image": "/images/banners/banner-2.svg",
+      "linkUrl": "/about",
+      "linkText": "了解我们"
+    }
+  ],
+  "introTitle": "公司介绍",
+  "introSummary": "[这里填写 150-250 字的商家品牌简介。可在后台“2. 首页内容配置”中直接可视化修改，保存后自动触发 Cloudflare Pages 重新构建上线。]",
+  "introImage": "/images/brand/about-demo.svg",
+  "seoTags": [
+    "核心关键词1",
+    "核心关键词2",
+    "区域品牌词",
+    "特色服务词"
+  ]
+}

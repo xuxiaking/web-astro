@@ -1,0 +1,40 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getMerchantConfig, getAllNews, renderMarkdown } from '@/lib/content';
+
+export async function getStaticPaths() {
+  const newsList = await getAllNews();
+  return newsList.map((item) => ({
+    params: { slug: item.slug },
+    props: { item },
+  }));
+}
+
+const { item } = Astro.props;
+const merchant = await getMerchantConfig();
+const htmlBody = renderMarkdown(item.body);
+---
+
+<BaseLayout title={`${item.title} - 新闻资讯 - ${merchant.brandName}`} description={item.summary || ''}>
+  <section class="page-banner">
+    <div class="container">
+      <p style="font-size:13px;margin-bottom:6px;">
+        <a href="/">首页</a> / <a href="/news">新闻资讯</a>
+      </p>
+      <h1>{item.title}</h1>
+      <p>{item.publishDate} · {item.category}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <article class="prose">
+        {item.cover && <img src={item.cover} alt={item.title} />}
+        <div set:html={htmlBody} />
+        <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border-light);">
+          <a href="/news" class="btn btn-outline">← 返回新闻列表</a>
+        </div>
+      </article>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,64 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getMerchantConfig, getContactData } from '@/lib/content';
+
+const merchant = await getMerchantConfig();
+const contact = await getContactData();
+---
+
+<BaseLayout title={`${contact.pageTitle || '联系我们'} - ${merchant.brandName}`}>
+  <section class="page-banner">
+    <div class="container">
+      <h1>{contact.pageTitle || '联系我们'}</h1>
+      {contact.subtitle && <p>{contact.subtitle}</p>}
+    </div>
+  </section>
+
+  <!-- 统一纯静态展示模板（无在线留言表单） -->
+  <section class="section">
+    <div class="container grid-2" style="align-items:start;">
+      <div class="prose">
+        <h2 style="margin-top:0;">{merchant.companyName}</h2>
+        <p><strong>品牌招牌：</strong>{merchant.brandName}</p>
+        <p>
+          <strong>联系电话：</strong>
+          <a href={`tel:${merchant.phone}`} style="color:var(--brand-primary);font-weight:700;" class="ignore">
+            {merchant.phone}
+          </a>
+        </p>
+        <p><strong>联系地址：</strong>{merchant.address}</p>
+        {contact.businessHours && <p><strong>服务时间：</strong>{contact.businessHours}</p>}
+        {contact.email && <p><strong>联系邮箱：</strong><span class="ignore">{contact.email}</span></p>}
+        {contact.wechatId && <p><strong>官方微信：</strong><span class="ignore">{contact.wechatId}</span></p>}
+        {contact.extraNote && (
+          <p style="margin-top:16px;color:var(--text-muted);white-space:pre-line;">{contact.extraNote}</p>
+        )}
+        {contact.mapLink && (
+          <div style="margin-top:24px;">
+            <a href={contact.mapLink} target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+              打开地图导航 ↗
+            </a>
+          </div>
+        )}
+      </div>
+
+      <div class="prose" style="text-align:center;">
+        <h3 style="margin-top:0;">扫码联系 / 关注我们</h3>
+        {contact.wechatQr ? (
+          <img
+            src={contact.wechatQr}
+            alt="微信二维码"
+            style="width:220px;height:220px;object-fit:contain;margin:16px auto;border:1px solid var(--border-light);padding:8px;"
+          />
+        ) : (
+          <div style="padding:48px 20px;background:var(--bg-page);border-radius:8px;color:var(--text-muted);">
+            请在后台“联系我们页面”上传微信二维码图片
+          </div>
+        )}
+        <p style="color:var(--text-muted);font-size:14px;margin-bottom:0;">
+          直接拨打电话 <strong class="ignore">{merchant.phone}</strong> 或扫码咨询
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

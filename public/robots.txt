@@ -1,0 +1,7 @@
+# 【换商家主体必改 #4】将 Sitemap 域名替换为新商家域名
+User-agent: *
+Allow: /
+Disallow: /keystatic
+Disallow: /api/
+
+Sitemap: https://www.example-merchant.com/sitemap-index.xml

@@ -1,0 +1,167 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import {
+  getMerchantConfig,
+  getHomeData,
+  getAllProducts,
+  getAllCases,
+  getAllNews,
+} from '@/lib/content';
+
+const merchant = await getMerchantConfig();
+const home = await getHomeData();
+const allProducts = await getAllProducts();
+const featuredProducts = allProducts.filter((p) => p.featured).slice(0, 6);
+const displayProducts = featuredProducts.length > 0 ? featuredProducts : allProducts.slice(0, 6);
+const latestCases = (await getAllCases()).slice(0, 3);
+const latestNews = (await getAllNews()).slice(0, 3);
+---
+
+<BaseLayout>
+  <!-- Banner 轮播图 -->
+  <section class="hero-carousel" aria-label="首页轮播">
+    {(home.banners && home.banners.length > 0 ? home.banners : [
+      {
+        title: merchant.brandName,
+        subtitle: merchant.tagline || merchant.companyName,
+        image: '',
+        linkUrl: '/products',
+        linkText: '查看产品服务',
+      },
+    ]).map((banner, idx) => (
+      <div class={`hero-slide ${idx === 0 ? 'is-active' : ''}`} data-slide={idx}>
+        {banner.image && <img src={banner.image} alt={banner.title || 'banner'} class="hero-bg" />}
+        <div class="container">
+          <div class="hero-content">
+            <h1>{banner.title || merchant.brandName}</h1>
+            {banner.subtitle && <p>{banner.subtitle}</p>}
+            {banner.linkUrl && (
+              <a href={banner.linkUrl} class="btn btn-primary">
+                {banner.linkText || '了解更多'}
+              </a>
+            )}
+          </div>
+        </div>
+      </div>
+    ))}
+
+    {home.banners && home.banners.length > 1 && (
+      <div class="carousel-controls">
+        <button type="button" class="carousel-btn" id="prevSlide">上一张</button>
+        <button type="button" class="carousel-btn" id="nextSlide">下一张</button>
+      </div>
+    )}
+  </section>
+
+  <!-- 产品服务 -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <h2>产品服务</h2>
+        <a href="/products" class="more-link">查看更多 ›</a>
+      </div>
+      <div class="grid-3">
+        {displayProducts.map((item) => (
+          <a href={`/products/${item.slug}`} class="card">
+            <div class="card-media">
+              {item.cover && <img src={item.cover} alt={item.title} loading="lazy" />}
+            </div>
+            <div class="card-body">
+              <div class="card-meta">{item.category}</div>
+              <h3 class="card-title">{item.title}</h3>
+              {item.summary && <p class="card-desc">{item.summary}</p>}
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 公司介绍 -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-head">
+        <h2>{home.introTitle || '公司介绍'}</h2>
+        <a href="/about" class="more-link">查看更多 ›</a>
+      </div>
+      <div class="grid-2" style="align-items:center;">
+        <div>
+          <p style="font-size:16px;margin-top:0;white-space:pre-line;">{home.introSummary}</p>
+          {home.seoTags && home.seoTags.length > 0 && (
+            <div class="tag-list">
+              {home.seoTags.map((tag) => (
+                <span class="tag">{tag}</span>
+              ))}
+            </div>
+          )}
+          <div style="margin-top:24px;">
+            <a href="/about" class="btn btn-outline">了解品牌故事</a>
+          </div>
+        </div>
+        {home.introImage && (
+          <div style="border-radius:12px;overflow:hidden;box-shadow:var(--shadow-md);">
+            <img src={home.introImage} alt={merchant.brandName} style="width:100%;object-fit:cover;" />
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <!-- 精选案例与新闻资讯 -->
+  {(latestCases.length > 0 || latestNews.length > 0) && (
+    <section class="section">
+      <div class="container grid-2">
+        {latestCases.length > 0 && (
+          <div>
+            <div class="section-head">
+              <h2>精选案例</h2>
+              <a href="/cases" class="more-link">查看更多 ›</a>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              {latestCases.map((c) => (
+                <a href={`/cases/${c.slug}`} class="card" style="padding:16px;">
+                  <div class="card-meta">{c.clientOrScene}</div>
+                  <h3 class="card-title" style="font-size:16px;margin-bottom:4px;">{c.title}</h3>
+                  {c.summary && <p class="card-desc">{c.summary}</p>}
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {latestNews.length > 0 && (
+          <div>
+            <div class="section-head">
+              <h2>新闻资讯</h2>
+              <a href="/news" class="more-link">查看更多 ›</a>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              {latestNews.map((n) => (
+                <a href={`/news/${n.slug}`} class="card" style="padding:16px;">
+                  <div class="card-meta">{n.publishDate} · {n.category}</div>
+                  <h3 class="card-title" style="font-size:16px;margin-bottom:4px;">{n.title}</h3>
+                  {n.summary && <p class="card-desc">{n.summary}</p>}
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  )}
+
+  <script is:inline>
+    const slides = Array.from(document.querySelectorAll('.hero-slide'));
+    if (slides.length > 1) {
+      let current = 0;
+      const show = (index) => {
+        slides[current].classList.remove('is-active');
+        current = (index + slides.length) % slides.length;
+        slides[current].classList.add('is-active');
+      };
+      document.getElementById('prevSlide')?.addEventListener('click', () => show(current - 1));
+      document.getElementById('nextSlide')?.addEventListener('click', () => show(current + 1));
+      setInterval(() => show(current + 1), 6000);
+    }
+  </script>
+</BaseLayout>

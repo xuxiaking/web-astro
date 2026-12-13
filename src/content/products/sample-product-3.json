@@ -1,0 +1,10 @@
+{
+  "title": "经典人气产品 03",
+  "category": "经典系列",
+  "priceLabel": "",
+  "cover": "/images/products/product-3.svg",
+  "summary": "支持按分类标签在前端瞬时筛选，无需后端接口。",
+  "featured": true,
+  "sortOrder": 3,
+  "body": "### 详情说明\n\n纯静态 HTML 输出，秒开且利于搜索引擎收录。"
+}

@@ -1,0 +1,20 @@
+{
+  "pageTitle": "关于我们",
+  "subtitle": "专注品质与口碑，用心做好每一项产品与服务",
+  "coverImage": "/images/brand/about-demo.svg",
+  "highlights": [
+    {
+      "label": "行业深耕",
+      "value": "[XX年+]"
+    },
+    {
+      "label": "服务客户",
+      "value": "[XXXX+]"
+    },
+    {
+      "label": "品质承诺",
+      "value": "明码标价"
+    }
+  ],
+  "body": "## 品牌故事\n\n在这里填写商家的创立背景、发展历程与核心理念（支持标准 Markdown 语法）。\n\n## 核心优势\n\n- 优势一：严格把控原材料/交付标准\n- 优势二：透明定价与贴心售后\n- 优势三：覆盖多区域的本地化服务能力"
+}

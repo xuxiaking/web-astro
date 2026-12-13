@@ -1,0 +1,7 @@
+# =========================================================================
+# 【换商家主体必改 #2】将 name 改为当前商家在 Cloudflare Pages 的项目名（全英文小写+短横线）
+# =========================================================================
+name = "merchant-site-template"
+compatibility_date = "2025-02-01"
+compatibility_flags = ["nodejs_compat"]
+pages_build_output_dir = "./dist"

@@ -1,0 +1,63 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getMerchantConfig, getAllProducts } from '@/lib/content';
+
+const merchant = await getMerchantConfig();
+const products = await getAllProducts();
+const categories = ['全部', ...Array.from(new Set(products.map((p) => p.category || '默认分类')))];
+---
+
+<BaseLayout title={`产品服务 - ${merchant.brandName}`}>
+  <section class="page-banner">
+    <div class="container">
+      <h1>产品服务</h1>
+      <p>{merchant.brandName} 核心产品与特色服务一览</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="filter-tabs" id="categoryTabs">
+        {categories.map((cat, idx) => (
+          <button type="button" class={`filter-tab ${idx === 0 ? 'is-active' : ''}`} data-cat={cat}>
+            {cat}
+          </button>
+        ))}
+      </div>
+
+      <div class="grid-3" id="productGrid">
+        {products.map((item) => (
+          <a href={`/products/${item.slug}`} class="card" data-category={item.category || '默认分类'}>
+            <div class="card-media">
+              {item.cover && <img src={item.cover} alt={item.title} loading="lazy" />}
+            </div>
+            <div class="card-body">
+              <div class="card-meta">{item.category}</div>
+              <h2 class="card-title">{item.title}</h2>
+              {item.priceLabel && (
+                <p style="margin:0 0 6px;color:var(--brand-primary);font-weight:700;">{item.priceLabel}</p>
+              )}
+              {item.summary && <p class="card-desc">{item.summary}</p>}
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    const tabs = document.querySelectorAll('#categoryTabs .filter-tab');
+    const cards = document.querySelectorAll('#productGrid .card');
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        tabs.forEach((t) => t.classList.remove('is-active'));
+        tab.classList.add('is-active');
+        const target = tab.getAttribute('data-cat');
+        cards.forEach((card) => {
+          const cat = card.getAttribute('data-category');
+          card.style.display = target === '全部' || cat === target ? '' : 'none';
+        });
+      });
+    });
+  </script>
+</BaseLayout>

@@ -1,0 +1,37 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getMerchantConfig, getAllNews } from '@/lib/content';
+
+const merchant = await getMerchantConfig();
+const newsList = await getAllNews();
+---
+
+<BaseLayout title={`新闻资讯 - ${merchant.brandName}`}>
+  <section class="page-banner">
+    <div class="container">
+      <h1>新闻资讯</h1>
+      <p>了解 {merchant.brandName} 最新动态与行业资讯</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="grid-3">
+        {newsList.map((item) => (
+          <a href={`/news/${item.slug}`} class="card">
+            {item.cover && (
+              <div class="card-media">
+                <img src={item.cover} alt={item.title} loading="lazy" />
+              </div>
+            )}
+            <div class="card-body">
+              <div class="card-meta">{item.publishDate} · {item.category}</div>
+              <h2 class="card-title">{item.title}</h2>
+              {item.summary && <p class="card-desc">{item.summary}</p>}
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

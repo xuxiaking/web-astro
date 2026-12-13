@@ -1,0 +1,35 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getMerchantConfig, getAllCases } from '@/lib/content';
+
+const merchant = await getMerchantConfig();
+const cases = await getAllCases();
+---
+
+<BaseLayout title={`案例展示 - ${merchant.brandName}`}>
+  <section class="page-banner">
+    <div class="container">
+      <h1>案例展示</h1>
+      <p>{merchant.brandName} 代表性案例与客户见证</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="grid-3">
+        {cases.map((item) => (
+          <a href={`/cases/${item.slug}`} class="card">
+            <div class="card-media">
+              {item.cover && <img src={item.cover} alt={item.title} loading="lazy" />}
+            </div>
+            <div class="card-body">
+              <div class="card-meta">{item.clientOrScene}</div>
+              <h2 class="card-title">{item.title}</h2>
+              {item.summary && <p class="card-desc">{item.summary}</p>}
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

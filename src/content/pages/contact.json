@@ -1,0 +1,10 @@
+{
+  "pageTitle": "联系我们",
+  "subtitle": "欢迎来电咨询或到店考察洽谈",
+  "businessHours": "周一至周日 09:00 - 21:00",
+  "email": "contact@example-merchant.com",
+  "wechatId": "[商家微信号]",
+  "wechatQr": null,
+  "mapLink": "https://maps.google.com/",
+  "extraNote": "交通指引：可在后台填写地铁路线或停车提示。"
+}

@@ -1,0 +1,87 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getMerchantConfig, getAllVideos } from '@/lib/content';
+
+const merchant = await getMerchantConfig();
+const videos = await getAllVideos();
+---
+
+<BaseLayout title={`宣传视频 - ${merchant.brandName}`}>
+  <section class="page-banner">
+    <div class="container">
+      <h1>宣传视频</h1>
+      <p>通过影像直观了解 {merchant.brandName}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="grid-3">
+        {videos.map((v) => (
+          <div
+            class="card video-trigger"
+            role="button"
+            tabindex="0"
+            style="cursor:pointer;"
+            data-title={v.title}
+            data-type={v.videoType}
+            data-url={v.videoUrl}
+          >
+            <div class="card-media">
+              {v.cover && <img src={v.cover} alt={v.title} loading="lazy" />}
+              <div class="play-badge">▶</div>
+            </div>
+            <div class="card-body">
+              {v.duration && <div class="card-meta">时长 {v.duration}</div>}
+              <h2 class="card-title">{v.title}</h2>
+              {v.description && <p class="card-desc">{v.description}</p>}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 视频播放弹窗 -->
+  <div class="video-modal" id="videoModal" aria-hidden="true">
+    <div class="video-modal-box">
+      <div class="video-modal-head">
+        <strong id="videoModalTitle">视频播放</strong>
+        <button type="button" class="video-modal-close" id="videoModalClose" aria-label="关闭">×</button>
+      </div>
+      <div class="video-stage" id="videoStage"></div>
+    </div>
+  </div>
+
+  <script is:inline>
+    const modal = document.getElementById('videoModal');
+    const stage = document.getElementById('videoStage');
+    const titleEl = document.getElementById('videoModalTitle');
+    const closeBtn = document.getElementById('videoModalClose');
+
+    const closeModal = () => {
+      modal.classList.remove('is-open');
+      stage.innerHTML = '';
+    };
+
+    document.querySelectorAll('.video-trigger').forEach((card) => {
+      card.addEventListener('click', () => {
+        const title = card.getAttribute('data-title') || '视频播放';
+        const type = card.getAttribute('data-type');
+        const url = card.getAttribute('data-url') || '';
+        titleEl.textContent = title;
+        if (type === 'embed') {
+          stage.innerHTML = `<iframe src="${url}" allowfullscreen allow="autoplay; fullscreen"></iframe>`;
+        } else {
+          stage.innerHTML = `<video src="${url}" controls autoplay playsinline></video>`;
+        }
+        modal.classList.add('is-open');
+      });
+    });
+
+    closeBtn?.addEventListener('click', closeModal);
+    modal?.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+  </script>
+</BaseLayout>

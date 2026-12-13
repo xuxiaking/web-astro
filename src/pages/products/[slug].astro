@@ -1,0 +1,55 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getMerchantConfig, getAllProducts, renderMarkdown } from '@/lib/content';
+
+export async function getStaticPaths() {
+  const products = await getAllProducts();
+  return products.map((product) => ({
+    params: { slug: product.slug },
+    props: { product },
+  }));
+}
+
+const { product } = Astro.props;
+const merchant = await getMerchantConfig();
+const htmlBody = renderMarkdown(product.body);
+---
+
+<BaseLayout title={`${product.title} - 产品服务 - ${merchant.brandName}`} description={product.summary || ''}>
+  <section class="page-banner">
+    <div class="container">
+      <p style="font-size:13px;margin-bottom:6px;">
+        <a href="/">首页</a> / <a href="/products">产品服务</a> / {product.title}
+      </p>
+      <h1>{product.title}</h1>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="grid-2" style="align-items:start;margin-bottom:32px;">
+        {product.cover && (
+          <div style="border-radius:12px;overflow:hidden;border:1px solid var(--border-light);">
+            <img src={product.cover} alt={product.title} style="width:100%;" />
+          </div>
+        )}
+        <div class="prose">
+          <div class="card-meta">{product.category}</div>
+          <h2 style="margin-top:0;">{product.title}</h2>
+          {product.priceLabel && (
+            <p style="font-size:20px;color:var(--brand-primary);font-weight:700;">{product.priceLabel}</p>
+          )}
+          <p>{product.summary}</p>
+          <div style="margin-top:20px;display:flex;gap:12px;flex-wrap:wrap;">
+            <a href={`tel:${merchant.phone}`} class="btn btn-primary">电话咨询：{merchant.phone}</a>
+            <a href="/contact" class="btn btn-outline">查看联系方式</a>
+          </div>
+        </div>
+      </div>
+
+      {htmlBody && (
+        <article class="prose" set:html={htmlBody} />
+      )}
+    </div>
+  </section>
+</BaseLayout>

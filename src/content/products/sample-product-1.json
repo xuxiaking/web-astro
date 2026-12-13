@@ -1,0 +1,10 @@
+{
+  "title": "招牌核心产品 01",
+  "category": "招牌推荐",
+  "priceLabel": "详询门店 / 客服",
+  "cover": "/images/products/product-1.svg",
+  "summary": "简短介绍该产品的核心特色与卖点，显示在首页与列表卡片中。",
+  "featured": true,
+  "sortOrder": 1,
+  "body": "### 产品特色\n\n这里填写产品的详细介绍、规格参数、原料或工艺说明，支持 Markdown 图文排版。"
+}

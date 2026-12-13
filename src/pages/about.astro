@@ -1,0 +1,37 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getMerchantConfig, getAboutData, renderMarkdown } from '@/lib/content';
+
+const merchant = await getMerchantConfig();
+const about = await getAboutData();
+const htmlBody = renderMarkdown(about.body);
+---
+
+<BaseLayout title={`${about.pageTitle || '关于我们'} - ${merchant.brandName}`}>
+  <section class="page-banner">
+    <div class="container">
+      <h1>{about.pageTitle || '关于我们'}</h1>
+      {about.subtitle && <p>{about.subtitle}</p>}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      {about.highlights && about.highlights.length > 0 && (
+        <div class="grid-3" style="margin-bottom:28px;">
+          {about.highlights.map((h) => (
+            <div class="card" style="padding:24px;text-align:center;">
+              <div style="font-size:28px;font-weight:800;color:var(--brand-primary);">{h.value}</div>
+              <div style="margin-top:6px;color:var(--text-muted);font-size:14px;">{h.label}</div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <article class="prose">
+        {about.coverImage && <img src={about.coverImage} alt={merchant.brandName} />}
+        <div set:html={htmlBody} />
+      </article>
+    </div>
+  </section>
+</BaseLayout>

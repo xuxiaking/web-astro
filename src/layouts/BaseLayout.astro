@@ -1,0 +1,168 @@
+---
+import '@/styles/global.css';
+import { getMerchantConfig } from '@/lib/content';
+
+interface Props {
+  title?: string;
+  description?: string;
+  keywords?: string;
+}
+
+const merchant = await getMerchantConfig();
+const {
+  title = merchant.seoTitle || merchant.brandName,
+  description = merchant.seoDescription || merchant.tagline || '',
+  keywords = merchant.seoKeywords || '',
+} = Astro.props;
+
+const currentPath = Astro.url.pathname;
+
+const navItems = [
+  { label: '首页', href: '/' },
+  { label: '产品服务', href: '/products' },
+  { label: '新闻资讯', href: '/news' },
+  { label: '案例', href: '/cases' },
+  { label: '宣传视频', href: '/videos' },
+  { label: '关于我们', href: '/about' },
+  { label: '联系我们', href: '/contact' },
+];
+
+const themeStyle = `--brand-primary: ${merchant.primaryColor || '#b91c1c'}; --brand-accent: ${merchant.accentColor || '#d97706'};`;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    {keywords && <meta name="keywords" content={keywords} />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+  </head>
+  <body style={themeStyle}>
+    <!-- 顶部信息栏（含多语言切换占位） -->
+    <div class="topbar">
+      <div class="container topbar-inner">
+        <span>{merchant.companyName}</span>
+        <div style="display:flex;align-items:center;gap:14px;">
+          {merchant.enableTranslate && (
+            <div id="translate" aria-label="语言切换"></div>
+          )}
+        </div>
+      </div>
+    </div>
+
+    <!-- 主导航 -->
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="/" class="brand-link">
+          {merchant.logo && (
+            <img src={merchant.logo} alt={merchant.brandName} class="brand-logo ignore" />
+          )}
+          <span>{merchant.brandName}</span>
+        </a>
+
+        <button class="menu-toggle" id="menuToggle" aria-label="展开菜单">☰</button>
+
+        <ul class="nav-links" id="navLinks">
+          {navItems.map((item) => {
+            const isActive =
+              item.href === '/'
+                ? currentPath === '/'
+                : currentPath.startsWith(item.href);
+            return (
+              <li>
+                <a href={item.href} class={isActive ? 'active' : ''}>
+                  {item.label}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+
+        <a href={`tel:${merchant.phone}`} class="header-phone ignore">
+          ☎ {merchant.phone}
+        </a>
+      </div>
+    </header>
+
+    <!-- 页面主体 -->
+    <main>
+      <slot />
+    </main>
+
+    <!-- 统一页脚（无任何 AI 客服浮窗） -->
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-top">
+          <div>
+            <h3 class="footer-title">{merchant.companyName}</h3>
+            <p style="margin:6px 0;">招牌名称：{merchant.brandName}</p>
+            <p style="margin:6px 0;">联系电话：<a href={`tel:${merchant.phone}`} class="ignore">{merchant.phone}</a></p>
+            <p style="margin:6px 0;">商家地址：{merchant.address}</p>
+          </div>
+
+          <div>
+            <strong style="color:#fff;">快速导航</strong>
+            <div class="footer-nav">
+              {navItems.map((item) => (
+                <a href={item.href}>{item.label}</a>
+              ))}
+              <a href="/sitemap">网站地图</a>
+              <a href="/sitemap-index.xml">Sitemap</a>
+            </div>
+          </div>
+        </div>
+
+        {merchant.regions && merchant.regions.length > 0 && (
+          <div style="padding:18px 0;border-bottom:1px solid #374151;">
+            <strong style="color:#fff;">主营区域：</strong>
+            <div class="footer-regions">
+              {merchant.regions.map((city) => (
+                <a href={`/area/${encodeURIComponent(city)}`}>{city}</a>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div class="footer-bottom">
+          <span>
+            Copyright © {merchant.copyrightYear || '2026'} {merchant.companyName} 版权所有
+          </span>
+          {merchant.icpNumber && <span class="ignore">{merchant.icpNumber}</span>}
+        </div>
+      </div>
+    </footer>
+
+    <!-- 移动端菜单折叠脚本 -->
+    <script is:inline>
+      const toggleBtn = document.getElementById('menuToggle');
+      const navList = document.getElementById('navLinks');
+      if (toggleBtn && navList) {
+        toggleBtn.addEventListener('click', () => {
+          navList.classList.toggle('is-open');
+        });
+      }
+    </script>
+
+    <!-- 前端多语言切换（translate.js，纯静态客户端翻译，受 merchant.enableTranslate 控制） -->
+    {merchant.enableTranslate && (
+      <script is:inline src="https://cdn.staticfile.net/translate.js/3.2.1/translate.js"></script>
+    )}
+    {merchant.enableTranslate && (
+      <script is:inline>
+        window.addEventListener('DOMContentLoaded', function () {
+          if (typeof window.translate !== 'undefined') {
+            window.translate.language.setLocal('chinese_simplified');
+            window.translate.service.use('client.edge');
+            window.translate.ignore.class.push('ignore');
+            window.translate.selectLanguageTag.show = true;
+            window.translate.execute();
+          }
+        });
+      </script>
+    )}
+  </body>
+</html>

@@ -1,0 +1,66 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getMerchantConfig, getAllProducts } from '@/lib/content';
+
+export async function getStaticPaths() {
+  const merchant = await getMerchantConfig();
+  const regions = merchant.regions || [];
+  return regions.map((city) => ({
+    params: { city },
+    props: { city },
+  }));
+}
+
+const { city } = Astro.props;
+const merchant = await getMerchantConfig();
+const products = (await getAllProducts()).slice(0, 6);
+---
+
+<BaseLayout
+  title={`${city}${merchant.brandName}_${city}服务专区 - ${merchant.companyName}`}
+  description={`${merchant.companyName}面向${city}提供专业产品与服务，咨询电话：${merchant.phone}。`}
+>
+  <section class="page-banner">
+    <div class="container">
+      <h1>{city} · {merchant.brandName}</h1>
+      <p>{merchant.companyName} 面向 {city} 区域提供优质产品与服务支持</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="prose" style="margin-bottom:32px;">
+        <h2 style="margin-top:0;">{city} 区域服务说明</h2>
+        <p>
+          欢迎来自 <strong>{city}</strong> 的客户了解 {merchant.companyName}（{merchant.brandName}）。
+          我们坚持品质为先、明码标价，为 {city} 及周边地区提供稳定可靠的产品与服务体验。
+        </p>
+        <p>
+          总部地址：{merchant.address} ｜ 咨询电话：
+          <a href={`tel:${merchant.phone}`} style="color:var(--brand-primary);font-weight:700;" class="ignore">
+            {merchant.phone}
+          </a>
+        </p>
+      </div>
+
+      <div class="section-head">
+        <h2>{city} 热门产品服务</h2>
+        <a href="/products" class="more-link">查看全部 ›</a>
+      </div>
+      <div class="grid-3">
+        {products.map((item) => (
+          <a href={`/products/${item.slug}`} class="card">
+            <div class="card-media">
+              {item.cover && <img src={item.cover} alt={item.title} loading="lazy" />}
+            </div>
+            <div class="card-body">
+              <div class="card-meta">{item.category}</div>
+              <h3 class="card-title">{item.title}</h3>
+              {item.summary && <p class="card-desc">{item.summary}</p>}
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

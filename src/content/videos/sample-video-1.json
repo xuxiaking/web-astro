@@ -1,0 +1,8 @@
+{
+  "title": "品牌形象宣传片（示例）",
+  "cover": "/images/videos/video-1.svg",
+  "videoType": "mp4",
+  "videoUrl": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+  "duration": "00:05",
+  "description": "点击封面即可弹出播放器播放；后台支持切换 MP4 直链或第三方 iframe 嵌入地址。"
+}
